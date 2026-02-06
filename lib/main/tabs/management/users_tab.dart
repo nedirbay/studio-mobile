@@ -44,10 +44,10 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: const Color(0xFF1a1410),
             title: Text(
               user == null ? 'Täze Ulanyjy' : 'Ulanyjyny Üýtget',
-              style: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.white),
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -55,12 +55,12 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
                 children: [
                   TextField(
                     controller: nameController,
-                    style: const TextStyle(color: Colors.black),
+                    style: const TextStyle(color: Colors.white),
                     decoration: const InputDecoration(
                       labelText: 'Ady',
-                      labelStyle: TextStyle(color: Colors.black54),
+                      labelStyle: TextStyle(color: Colors.white70),
                       enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.black26),
+                        borderSide: BorderSide(color: Colors.white24),
                       ),
                       focusedBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.blue),
@@ -70,13 +70,13 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
                   const SizedBox(height: 16),
                   TextField(
                     controller: salaryController,
-                    style: const TextStyle(color: Colors.black),
+                    style: const TextStyle(color: Colors.white),
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       labelText: 'Aýlyk',
-                      labelStyle: TextStyle(color: Colors.black54),
+                      labelStyle: TextStyle(color: Colors.white70),
                       enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.black26),
+                        borderSide: BorderSide(color: Colors.white24),
                       ),
                       focusedBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.blue),
@@ -189,7 +189,7 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFF1a1410),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateUser(),
         backgroundColor: Colors.blue,
@@ -198,21 +198,22 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
       body: SingleChildScrollView(
         child: Theme(
           data: Theme.of(context).copyWith(
-            cardColor: Colors.white,
-            dividerColor: Colors.grey.shade300,
+            cardColor: const Color(0xFF1a1410),
+            dividerColor: Colors.white10,
             dataTableTheme: DataTableThemeData(
               headingTextStyle: const TextStyle(
                 color: Colors.blue,
                 fontWeight: FontWeight.bold,
               ),
-              dataTextStyle: const TextStyle(color: Colors.black87),
+              dataTextStyle: const TextStyle(color: Colors.white70),
+            ),
+            cardTheme: const CardThemeData(
+              margin: EdgeInsets.zero,
+              elevation: 0,
+              color: Color(0xFF1a1410),
             ),
           ),
           child: PaginatedDataTable(
-            header: const Text(
-              'Ulanyjylar',
-              style: TextStyle(color: Colors.black87),
-            ),
             rowsPerPage: 10,
             source: _UserDataSource(
               users: _users,
@@ -273,7 +274,7 @@ class _UserDataSource extends DataTableSource {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(user.name),
+              Text(user.name, style: const TextStyle(color: Colors.white)),
             ],
           ),
         ),

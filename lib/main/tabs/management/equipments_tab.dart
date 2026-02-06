@@ -38,22 +38,22 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF1a1410),
         title: Text(
           equipment == null ? 'Täze Enjam' : 'Enjamy Üýtget',
-          style: const TextStyle(color: Colors.black),
+          style: const TextStyle(color: Colors.white),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              style: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
                 labelText: 'Enjamyň ady',
-                labelStyle: TextStyle(color: Colors.black54),
+                labelStyle: TextStyle(color: Colors.white70),
                 enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.black26),
+                  borderSide: BorderSide(color: Colors.white24),
                 ),
                 focusedBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.blue),
@@ -63,13 +63,13 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
             const SizedBox(height: 16),
             TextField(
               controller: countController,
-              style: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.white),
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: 'Sany',
-                labelStyle: TextStyle(color: Colors.black54),
+                labelStyle: TextStyle(color: Colors.white70),
                 enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.black26),
+                  borderSide: BorderSide(color: Colors.white24),
                 ),
                 focusedBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.blue),
@@ -123,7 +123,7 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFF1a1410),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateEquipment(),
         backgroundColor: Colors.blue,
@@ -136,21 +136,22 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
                 width: double.infinity,
                 child: Theme(
                   data: Theme.of(context).copyWith(
-                    cardColor: Colors.white,
-                    dividerColor: Colors.grey.shade300,
+                    cardColor: const Color(0xFF1a1410),
+                    dividerColor: Colors.white10,
                     dataTableTheme: DataTableThemeData(
                       headingTextStyle: const TextStyle(
                         color: Colors.blue,
                         fontWeight: FontWeight.bold,
                       ),
-                      dataTextStyle: const TextStyle(color: Colors.black87),
+                      dataTextStyle: const TextStyle(color: Colors.white70),
+                    ),
+                    cardTheme: const CardThemeData(
+                      margin: EdgeInsets.zero,
+                      elevation: 0,
+                      color: Color(0xFF1a1410),
                     ),
                   ),
                   child: PaginatedDataTable(
-                    header: const Text(
-                      'Enjamlar',
-                      style: TextStyle(color: Colors.black87),
-                    ),
                     rowsPerPage: 10,
                     source: _EquipmentDataSource(
                       equipments: _equipments,

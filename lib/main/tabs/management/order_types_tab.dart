@@ -35,19 +35,19 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF1a1410),
         title: Text(
           orderType == null ? 'Täze Sargyt Görnüşi' : 'Görnüşi Üýtget',
-          style: const TextStyle(color: Colors.black),
+          style: const TextStyle(color: Colors.white),
         ),
         content: TextField(
           controller: nameController,
-          style: const TextStyle(color: Colors.black),
+          style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(
             labelText: 'Görnüşiň ady',
-            labelStyle: TextStyle(color: Colors.black54),
+            labelStyle: TextStyle(color: Colors.white70),
             enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.black26),
+              borderSide: BorderSide(color: Colors.white24),
             ),
             focusedBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.blue),
@@ -93,7 +93,7 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFF1a1410),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateOrderType(),
         backgroundColor: Colors.blue,
@@ -106,21 +106,22 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
                 width: double.infinity,
                 child: Theme(
                   data: Theme.of(context).copyWith(
-                    cardColor: Colors.white,
-                    dividerColor: Colors.grey.shade300,
+                    cardColor: const Color(0xFF1a1410),
+                    dividerColor: Colors.white10,
                     dataTableTheme: DataTableThemeData(
                       headingTextStyle: const TextStyle(
                         color: Colors.blue,
                         fontWeight: FontWeight.bold,
                       ),
-                      dataTextStyle: const TextStyle(color: Colors.black87),
+                      dataTextStyle: const TextStyle(color: Colors.white70),
+                    ),
+                    cardTheme: const CardThemeData(
+                      margin: EdgeInsets.zero,
+                      elevation: 0,
+                      color: Color(0xFF1a1410),
                     ),
                   ),
                   child: PaginatedDataTable(
-                    header: const Text(
-                      'Sargyt Görnüşleri',
-                      style: TextStyle(color: Colors.black87),
-                    ),
                     rowsPerPage: 10,
                     source: _OrderTypeDataSource(
                       orderTypes: _orderTypes,

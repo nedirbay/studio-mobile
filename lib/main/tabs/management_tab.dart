@@ -14,7 +14,7 @@ class ManagementTab extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            color: Colors.black87,
+            color: const Color(0xFF1a1410),
             child: const TabBar(
               indicatorColor: Colors.blue,
               labelColor: Colors.blue,
