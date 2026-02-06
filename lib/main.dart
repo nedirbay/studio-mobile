@@ -4,8 +4,11 @@ import 'services/auth_service.dart';
 import 'main/home_page.dart';
 import 'login_page.dart';
 
-void main() {
+import 'package:intl/date_symbol_data_local.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('tr', null);
 
   // Set system UI overlay style for status bar
   SystemChrome.setSystemUIOverlayStyle(

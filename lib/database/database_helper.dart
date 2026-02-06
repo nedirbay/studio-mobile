@@ -658,6 +658,69 @@ class DatabaseHelper {
     return order;
   }
 
+  Future<List<Map<String, dynamic>>> getOrdersForDate(String date) async {
+    Database db = await database;
+
+    // Get orders that have a schedule for this date
+    final List<Map<String, dynamic>> orders = await db.rawQuery(
+      '''
+      SELECT o.*, od.address as day_address, od.daily_price as day_price
+      FROM orders o
+      JOIN order_days od ON o.id = od.order_id
+      WHERE od.date = ?
+    ''',
+      [date],
+    );
+
+    if (orders.isEmpty) return [];
+
+    List<Map<String, dynamic>> results = [];
+
+    for (var orderRow in orders) {
+      final order = Map<String, dynamic>.from(orderRow);
+      final int orderId = order['id'];
+
+      // Get assigned staff for this order
+      final List<Map<String, dynamic>> staff = await db.rawQuery(
+        '''
+        SELECT u.name
+        FROM order_staff os
+        JOIN users u ON os.user_id = u.id
+        WHERE os.order_id = ?
+      ''',
+        [orderId],
+      );
+
+      order['staff_names'] = staff.map((s) => s['name'] as String).toList();
+      results.add(order);
+    }
+
+    return results;
+  }
+
+  Future<int> updateOrder(int id, Map<String, dynamic> order) async {
+    Database db = await database;
+    return await db.update('orders', order, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<int> deleteOrderDays(int orderId) async {
+    Database db = await database;
+    return await db.delete(
+      'order_days',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
+  }
+
+  Future<int> deleteOrderStaff(int orderId) async {
+    Database db = await database;
+    return await db.delete(
+      'order_staff',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
+  }
+
   Future<int> deleteOrder(int id) async {
     Database db = await database;
     // ON DELETE CASCADE will handle related tables
@@ -668,5 +731,60 @@ class DatabaseHelper {
   Future<void> close() async {
     Database db = await database;
     db.close();
+  }
+
+  Future<List<Map<String, dynamic>>> getAssignedEquipments() async {
+    Database db = await database;
+    return await db.rawQuery('''
+      SELECT 
+        u.name as staff_name,
+        e.name as equipment_name,
+        ose.count as count,
+        o.customer_name as order_name,
+        o.id as order_id,
+        o.created_at as order_date
+      FROM order_staff_equipment ose
+      JOIN order_staff os ON ose.order_staff_id = os.id
+      JOIN users u ON os.user_id = u.id
+      JOIN equipments e ON ose.equipment_id = e.id
+      JOIN orders o ON os.order_id = o.id
+      ORDER BY u.name, o.created_at DESC
+    ''');
+  }
+
+  Future<Map<String, dynamic>> getFinancialStats({
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    Database db = await database;
+    String whereClause = '';
+    List<dynamic> args = [];
+
+    if (startDate != null && endDate != null) {
+      whereClause = 'WHERE created_at BETWEEN ? AND ?';
+      // Format dates as ISO8601 strings to match SQLite storage
+      args = [startDate.toIso8601String(), endDate.toIso8601String()];
+    }
+
+    final result = await db.rawQuery('''
+      SELECT 
+        COUNT(*) as count,
+        SUM(total_amount) as total_amount,
+        SUM(paid_amount) as paid_amount,
+        SUM(remaining_amount) as remaining_amount
+      FROM orders
+      $whereClause
+    ''', args);
+
+    if (result.isNotEmpty) {
+      return result.first;
+    } else {
+      return {
+        'count': 0,
+        'total_amount': 0.0,
+        'paid_amount': 0.0,
+        'remaining_amount': 0.0,
+      };
+    }
   }
 }
