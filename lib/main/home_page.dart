@@ -81,7 +81,7 @@ class _HomePageState extends State<HomePage> {
 
                 // Subtitle
                 Text(
-                  'foto studiýasy',
+                  'foto studio',
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.95),
                     fontSize: 48,

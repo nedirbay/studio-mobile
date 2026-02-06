@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tabs/orders_tab.dart';
 import '../database/database_test_page.dart';
 import '../services/auth_service.dart';
 import '../login_page.dart';
@@ -85,7 +86,7 @@ class _MainPageState extends State<MainPage> {
         backgroundColor: Colors.black87,
         elevation: 0,
         title: const Text(
-          'Doganlar Foto Studiýasy',
+          'Doganlar Foto Studio',
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -230,7 +231,7 @@ class HomeTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Doganlar Foto Studiýasy',
+            'Doganlar Foto Studio',
             style: TextStyle(
               color: Colors.white.withOpacity(0.7),
               fontSize: 16,
@@ -251,40 +252,6 @@ class HomeTab extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue.shade400,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Sargytlar tab (Admin) - Orders
-class OrdersTab extends StatelessWidget {
-  const OrdersTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.shopping_cart, size: 80, color: Colors.blue.shade400),
-          const SizedBox(height: 24),
-          const Text(
-            'Sargytlar',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Ähli sargytlary dolandyryň',
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.7),
-              fontSize: 16,
             ),
           ),
         ],

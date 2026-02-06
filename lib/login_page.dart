@@ -88,7 +88,7 @@ class _LoginPageState extends State<LoginPage> {
 
               // Baş ýazgy
               const Text(
-                'Doganlar Foto Studiýasy',
+                'Doganlar Foto Studio',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 24,

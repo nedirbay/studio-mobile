@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -183,6 +183,79 @@ class DatabaseHelper {
       } catch (e) {
         print('Services migration error: $e');
       }
+    }
+
+    if (oldVersion < 4) {
+      // Sargytlar (Orders) tablisalaryny döretmek
+      await db.execute('''
+        CREATE TABLE orders (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          customer_name TEXT NOT NULL,
+          customer_phone TEXT NOT NULL,
+          total_amount REAL DEFAULT 0,
+          paid_amount REAL DEFAULT 0,
+          remaining_amount REAL DEFAULT 0,
+          created_at TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE order_days (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_id INTEGER NOT NULL,
+          date TEXT NOT NULL,
+          address TEXT NOT NULL,
+          daily_price REAL DEFAULT 0,
+          FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE order_day_equipments (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_day_id INTEGER NOT NULL,
+          equipment_id INTEGER NOT NULL,
+          count INTEGER NOT NULL,
+          FOREIGN KEY (order_day_id) REFERENCES order_days (id) ON DELETE CASCADE,
+          FOREIGN KEY (equipment_id) REFERENCES equipments (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE order_day_services (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_day_id INTEGER NOT NULL,
+          service_id INTEGER NOT NULL,
+          count INTEGER NOT NULL,
+          FOREIGN KEY (order_day_id) REFERENCES order_days (id) ON DELETE CASCADE,
+          FOREIGN KEY (service_id) REFERENCES services (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE order_staff (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_id INTEGER NOT NULL,
+          user_id INTEGER NOT NULL,
+          FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+          FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE order_staff_equipment (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_staff_id INTEGER NOT NULL,
+          equipment_id INTEGER NOT NULL,
+          count INTEGER NOT NULL,
+          FOREIGN KEY (order_staff_id) REFERENCES order_staff (id) ON DELETE CASCADE,
+          FOREIGN KEY (equipment_id) REFERENCES equipments (id)
+        )
+      ''');
+
+      print(
+        'Maglumatlar binýady wersiýa 4-ä täzelendi (Sargytlar tablisalary goşuldy)',
+      );
     }
   }
 
@@ -466,6 +539,129 @@ class DatabaseHelper {
   Future<int> deleteOrderType(int id) async {
     Database db = await database;
     return await db.delete('order_types', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // CRUD operasiýalary - Sargytlar (Orders)
+
+  Future<int> insertOrder(Map<String, dynamic> order) async {
+    Database db = await database;
+    return await db.insert('orders', order);
+  }
+
+  Future<int> insertOrderDay(Map<String, dynamic> day) async {
+    Database db = await database;
+    return await db.insert('order_days', day);
+  }
+
+  Future<int> insertOrderDayEquipment(Map<String, dynamic> item) async {
+    Database db = await database;
+    return await db.insert('order_day_equipments', item);
+  }
+
+  Future<int> insertOrderDayService(Map<String, dynamic> item) async {
+    Database db = await database;
+    return await db.insert('order_day_services', item);
+  }
+
+  Future<int> insertOrderStaff(Map<String, dynamic> staff) async {
+    Database db = await database;
+    return await db.insert('order_staff', staff);
+  }
+
+  Future<int> insertOrderStaffEquipment(Map<String, dynamic> item) async {
+    Database db = await database;
+    return await db.insert('order_staff_equipment', item);
+  }
+
+  Future<List<Map<String, dynamic>>> getAllOrders() async {
+    Database db = await database;
+    return await db.query('orders', orderBy: 'created_at DESC');
+  }
+
+  Future<Map<String, dynamic>?> getOrderWithDetails(int orderId) async {
+    Database db = await database;
+
+    // Order info
+    List<Map<String, dynamic>> orders = await db.query(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [orderId],
+    );
+    if (orders.isEmpty) return null;
+
+    Map<String, dynamic> order = Map<String, dynamic>.from(orders.first);
+
+    // Order Days
+    List<Map<String, dynamic>> days = await db.query(
+      'order_days',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
+
+    List<Map<String, dynamic>> daysWithDetails = [];
+    for (var day in days) {
+      Map<String, dynamic> dayMap = Map<String, dynamic>.from(day);
+
+      // Equipments for this day
+      dayMap['equipments'] = await db.rawQuery(
+        '''
+        SELECT ode.*, e.name as equipment_name
+        FROM order_day_equipments ode
+        JOIN equipments e ON ode.equipment_id = e.id
+        WHERE ode.order_day_id = ?
+      ''',
+        [day['id']],
+      );
+
+      // Services for this day
+      dayMap['services'] = await db.rawQuery(
+        '''
+        SELECT ods.*, s.name as service_name
+        FROM order_day_services ods
+        JOIN services s ON ods.service_id = s.id
+        WHERE ods.order_day_id = ?
+      ''',
+        [day['id']],
+      );
+
+      daysWithDetails.add(dayMap);
+    }
+    order['days'] = daysWithDetails;
+
+    // Staff and their equipment
+    List<Map<String, dynamic>> staffList = await db.rawQuery(
+      '''
+      SELECT os.*, u.name as staff_name
+      FROM order_staff os
+      JOIN users u ON os.user_id = u.id
+      WHERE os.order_id = ?
+    ''',
+      [orderId],
+    );
+
+    List<Map<String, dynamic>> staffWithEquip = [];
+    for (var staff in staffList) {
+      Map<String, dynamic> staffMap = Map<String, dynamic>.from(staff);
+      staffMap['equipments'] = await db.rawQuery(
+        '''
+        SELECT ose.*, e.name as equipment_name
+        FROM order_staff_equipment ose
+        JOIN equipments e ON ose.equipment_id = e.id
+        WHERE ose.order_staff_id = ?
+      ''',
+        [staff['id']],
+      );
+      staffWithEquip.add(staffMap);
+    }
+    order['staff'] = staffWithEquip;
+
+    return order;
+  }
+
+  Future<int> deleteOrder(int id) async {
+    Database db = await database;
+    // ON DELETE CASCADE will handle related tables
+    return await db.delete('orders', where: 'id = ?', whereArgs: [id]);
   }
 
   // Binýady ýapmak
