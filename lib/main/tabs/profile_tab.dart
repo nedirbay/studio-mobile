@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/auth_service.dart';
+import '../../services/notification_service.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -46,6 +47,9 @@ class _ProfileTabState extends State<ProfileTab> {
     setState(() {
       _notificationOffsetMinutes = minutes;
     });
+
+    // Refresh notification schedules
+    await NotificationService().scheduleOrderNotifications();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

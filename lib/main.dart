@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'services/auth_service.dart';
+import 'services/notification_service.dart';
 import 'main/home_page.dart';
 import 'login_page.dart';
 
@@ -9,6 +10,11 @@ import 'package:intl/date_symbol_data_local.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('tr', null);
+
+  // Initialize notifications
+  final notificationService = NotificationService();
+  await notificationService.init();
+  await notificationService.scheduleOrderNotifications();
 
   // Set system UI overlay style for status bar
   SystemChrome.setSystemUIOverlayStyle(

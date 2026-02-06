@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../database/database_helper.dart';
 import 'package:intl/intl.dart';
 import 'models.dart';
+import '../../../services/notification_service.dart';
 
 class OrderRegistrationTab extends StatefulWidget {
   final Map<String, dynamic>? orderToEdit;
@@ -81,6 +82,12 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
         _days.add(
           OrderDayData(
             date: DateTime.tryParse(dayData['date']) ?? DateTime.now(),
+            time: dayData['time'] != null
+                ? TimeOfDay(
+                    hour: int.parse(dayData['time'].split(':')[0]),
+                    minute: int.parse(dayData['time'].split(':')[1]),
+                  )
+                : const TimeOfDay(hour: 12, minute: 0),
             address: dayData['address'],
             dailyPrice: (dayData['daily_price'] as num).toDouble(),
             selectedEquipments: equipments,
@@ -97,6 +104,7 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
       _days.add(
         OrderDayData(
           date: DateTime.now(),
+          time: TimeOfDay.now(),
           address: '',
           dailyPrice: 0,
           selectedEquipments: [],
@@ -159,6 +167,7 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
       final dayId = await _dbHelper.insertOrderDay({
         'order_id': orderId,
         'date': DateFormat('yyyy-MM-dd').format(day.date),
+        'time': '${day.time.hour}:${day.time.minute}',
         'address': day.address,
         'daily_price': day.dailyPrice,
       });
@@ -179,6 +188,9 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
         });
       }
     }
+
+    // Refresh notification schedules
+    await NotificationService().scheduleOrderNotifications();
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -353,10 +365,31 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
                 );
                 if (date != null) setState(() => day.date = date);
               },
-              child: _buildInfoRow(
-                Icons.calendar_today,
-                'Sene:',
-                DateFormat('dd.MM.yyyy').format(day.date),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildInfoRow(
+                      Icons.calendar_today,
+                      'Sene:',
+                      DateFormat('dd.MM.yyyy').format(day.date),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: () async {
+                      final time = await showTimePicker(
+                        context: context,
+                        initialTime: day.time,
+                      );
+                      if (time != null) setState(() => day.time = time);
+                    },
+                    child: _buildInfoRow(
+                      Icons.access_time,
+                      'Wagt:',
+                      day.time.format(context),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 12),

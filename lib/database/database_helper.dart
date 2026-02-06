@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -256,6 +256,15 @@ class DatabaseHelper {
       print(
         'Maglumatlar binýady wersiýa 4-ä täzelendi (Sargytlar tablisalary goşuldy)',
       );
+    }
+
+    if (oldVersion < 5) {
+      try {
+        await db.execute('ALTER TABLE order_days ADD COLUMN time TEXT');
+        print('order_days tablisasyna "time" sütüni goşuldy (wersiýa 5)');
+      } catch (e) {
+        print('order_days migration error (time column): $e');
+      }
     }
   }
 
@@ -664,7 +673,7 @@ class DatabaseHelper {
     // Get orders that have a schedule for this date
     final List<Map<String, dynamic>> orders = await db.rawQuery(
       '''
-      SELECT o.*, od.address as day_address, od.daily_price as day_price
+      SELECT o.*, od.address as day_address, od.daily_price as day_price, od.time as day_time
       FROM orders o
       JOIN order_days od ON o.id = od.order_id
       WHERE od.date = ?

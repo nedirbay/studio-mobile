@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class OrderDayData {
   DateTime date;
+  TimeOfDay time;
   String address;
   double dailyPrice;
   List<ItemSelection> selectedEquipments;
@@ -13,6 +14,7 @@ class OrderDayData {
 
   OrderDayData({
     required this.date,
+    required this.time,
     required this.address,
     required this.dailyPrice,
     required this.selectedEquipments,
