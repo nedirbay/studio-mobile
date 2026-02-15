@@ -118,7 +118,7 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
                     cardTheme: const CardThemeData(
                       margin: EdgeInsets.zero,
                       elevation: 0,
-                      color: Color(0xFF1a1410),
+                      color: Color(0xFF1D2733),
                     ),
                   ),
                   child: PaginatedDataTable(

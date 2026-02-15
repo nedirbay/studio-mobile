@@ -513,7 +513,7 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1E1E1E),
+              backgroundColor: const Color(0xFF1D2733),
               title: Text(title, style: const TextStyle(color: Colors.white)),
               content: SizedBox(
                 width: double.maxFinite,

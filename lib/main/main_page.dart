@@ -72,7 +72,7 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        backgroundColor: Color(0xFF1a1410),
+        backgroundColor: Color(0xFF1D2733),
         body: Center(
           child: CircularProgressIndicator(
             valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),

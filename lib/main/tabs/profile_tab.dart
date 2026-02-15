@@ -66,7 +66,7 @@ class _ProfileTabState extends State<ProfileTab> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: const Color(0xFF1D2733),
           title: const Text(
             'Bildiriş wagty',
             style: TextStyle(color: Colors.white),

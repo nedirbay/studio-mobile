@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 8,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -111,6 +111,17 @@ class DatabaseHelper {
       CREATE TABLE order_types (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL UNIQUE
+      )
+    ''');
+
+    // Çykdajylar (Expenses) tablitsasy
+    await db.execute('''
+      CREATE TABLE expenses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        amount REAL NOT NULL,
+        date TEXT NOT NULL,
+        description TEXT,
+        created_at TEXT NOT NULL
       )
     ''');
 
@@ -397,6 +408,46 @@ class DatabaseHelper {
         )
       ''');
       print('Sargytlar tablisalary barlanyldy we döredildi (wersiýa 6)');
+    }
+
+    if (oldVersion < 7) {
+      // Çykdajylar (Expenses) tablitsasyny döretmek
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS expenses (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          amount REAL NOT NULL,
+          date TEXT NOT NULL,
+          description TEXT,
+          created_at TEXT NOT NULL
+        )
+      ''');
+      print('Çykdajylar (Expenses) tablitsasy döredildi (wersiýa 7)');
+    }
+
+    if (oldVersion < 8) {
+      // Çykdajylar tablitsasynyň strukturasyny üýtgetmek (title aýyrmak)
+      await db.execute('ALTER TABLE expenses RENAME TO expenses_old');
+
+      await db.execute('''
+        CREATE TABLE expenses (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          amount REAL NOT NULL,
+          date TEXT NOT NULL,
+          description TEXT,
+          created_at TEXT NOT NULL
+        )
+      ''');
+
+      // Köne maglumatlary täze tablitsa geçirmek
+      await db.execute('''
+        INSERT INTO expenses (id, amount, date, description, created_at)
+        SELECT id, amount, date, description, created_at FROM expenses_old
+      ''');
+
+      await db.execute('DROP TABLE expenses_old');
+
+      print('Çykdajylar tablitsasy täzelendi (Ady aýyryldy, wersiýa 8)');
     }
   }
 
@@ -907,7 +958,7 @@ class DatabaseHelper {
       args = [startDate.toIso8601String(), endDate.toIso8601String()];
     }
 
-    final result = await db.rawQuery('''
+    final orderStats = await db.rawQuery('''
       SELECT 
         COUNT(*) as count,
         SUM(total_amount) as total_amount,
@@ -917,15 +968,57 @@ class DatabaseHelper {
       $whereClause
     ''', args);
 
-    if (result.isNotEmpty) {
-      return result.first;
+    final expenseStats = await db.rawQuery('''
+      SELECT SUM(amount) as total_expenses
+      FROM expenses
+      $whereClause
+    ''', args);
+
+    double totalExpenses = 0.0;
+    if (expenseStats.isNotEmpty &&
+        expenseStats.first['total_expenses'] != null) {
+      totalExpenses = (expenseStats.first['total_expenses'] as num).toDouble();
+    }
+
+    if (orderStats.isNotEmpty) {
+      final stats = Map<String, dynamic>.from(orderStats.first);
+      stats['total_expenses'] = totalExpenses;
+      return stats;
     } else {
       return {
         'count': 0,
         'total_amount': 0.0,
         'paid_amount': 0.0,
         'remaining_amount': 0.0,
+        'total_expenses': totalExpenses,
       };
     }
+  }
+
+  // CRUD operasiýalary - Çykdajylar (Expenses)
+
+  Future<int> insertExpense(Map<String, dynamic> expense) async {
+    Database db = await database;
+    return await db.insert('expenses', expense);
+  }
+
+  Future<List<Map<String, dynamic>>> getAllExpenses() async {
+    Database db = await database;
+    return await db.query('expenses', orderBy: 'date DESC, created_at DESC');
+  }
+
+  Future<int> updateExpense(int id, Map<String, dynamic> expense) async {
+    Database db = await database;
+    return await db.update(
+      'expenses',
+      expense,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteExpense(int id) async {
+    Database db = await database;
+    return await db.delete('expenses', where: 'id = ?', whereArgs: [id]);
   }
 }

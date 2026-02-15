@@ -7,6 +7,8 @@ import 'orders/orders_list_tab.dart';
 import 'orders/registration_tab.dart';
 import 'orders/logistics_tab.dart';
 import 'orders/equipments_tab.dart';
+import 'reports/income_list_tab.dart';
+import 'reports/expenses_tab.dart';
 
 class ManagementTab extends StatelessWidget {
   const ManagementTab({super.key});
@@ -18,6 +20,22 @@ class ManagementTab extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _buildSectionHeader('Hasabatlar'),
+          _buildMenuItem(
+            context,
+            'Girdejiler',
+            Icons.trending_up,
+            const IncomeListTab(),
+            Colors.green,
+          ),
+          _buildMenuItem(
+            context,
+            'Çykdajylar',
+            Icons.trending_down,
+            const ExpensesTab(),
+            Colors.red,
+          ),
+          const SizedBox(height: 24),
           _buildSectionHeader('Sargytlar'),
           _buildMenuItem(context, 'Sanaw', Icons.list, const OrdersListTab()),
           _buildMenuItem(
@@ -88,8 +106,11 @@ class ManagementTab extends StatelessWidget {
     BuildContext context,
     String title,
     IconData icon,
-    Widget page,
-  ) {
+    Widget page, [
+    Color? iconColor,
+  ]) {
+    final color = iconColor ?? Colors.blue;
+
     return Card(
       color: Colors.white.withOpacity(0.05),
       margin: const EdgeInsets.only(bottom: 12),
@@ -101,7 +122,7 @@ class ManagementTab extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => Scaffold(
-                backgroundColor: const Color(0xFF1a1410),
+                backgroundColor: const Color(0xFF1D2733),
                 appBar: AppBar(
                   backgroundColor: Colors.transparent,
                   elevation: 0,
@@ -123,10 +144,10 @@ class ManagementTab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
+                  color: color.withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.blue, size: 24),
+                child: Icon(icon, color: color, size: 24),
               ),
               const SizedBox(width: 16),
               Expanded(

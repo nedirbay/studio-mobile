@@ -62,7 +62,7 @@ class _LogisticsTabState extends State<LogisticsTab> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: const Color(0xFF1D2733),
           title: const Text('Işgär goş', style: TextStyle(color: Colors.white)),
           content: SizedBox(
             width: double.maxFinite,
@@ -152,7 +152,7 @@ class _LogisticsTabState extends State<LogisticsTab> {
             ),
             child: DropdownButton<int>(
               isExpanded: true,
-              dropdownColor: const Color(0xFF1E1E1E),
+              dropdownColor: const Color(0xFF1D2733),
               value: _selectedOrder?['id'],
               hint: const Text(
                 'Sargyt saýlaň',
@@ -289,7 +289,7 @@ class _LogisticsTabState extends State<LogisticsTab> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1E1E1E),
+              backgroundColor: const Color(0xFF1D2733),
               title: Text(
                 '${staff.name} üçin enjamlar',
                 style: const TextStyle(color: Colors.white),

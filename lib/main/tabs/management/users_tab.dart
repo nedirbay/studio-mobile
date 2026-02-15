@@ -210,7 +210,7 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
             cardTheme: const CardThemeData(
               margin: EdgeInsets.zero,
               elevation: 0,
-              color: Color(0xFF1a1410),
+              color: Color(0xFF1D2733),
             ),
           ),
           child: PaginatedDataTable(

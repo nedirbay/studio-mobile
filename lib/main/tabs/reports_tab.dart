@@ -186,42 +186,25 @@ class _ReportsTabState extends State<ReportsTab> {
                           ),
                           const SizedBox(height: 16),
                           _buildSummaryCard(
-                            'Umumy Möçber',
+                            'Jemi Girdeji',
                             '${_formatMoney(_stats['total_amount'])} TMT',
                             Icons.monetization_on_outlined,
                             Colors.green,
                           ),
                           const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildSummaryCard(
-                                  'Girdeji',
-                                  '${_formatMoney(_stats['paid_amount'])} TMT',
-                                  Icons.arrow_circle_down_outlined,
-                                  Colors.teal,
-                                  isSmall: true,
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _buildSummaryCard(
-                                  'Algy',
-                                  '${_formatMoney(_stats['remaining_amount'])} TMT',
-                                  Icons.pending_actions_outlined,
-                                  Colors.orange,
-                                  isSmall: true,
-                                ),
-                              ),
-                            ],
+                          _buildSummaryCard(
+                            'Jemi Çykdajy',
+                            '${_formatMoney(_stats['total_expenses'])} TMT',
+                            Icons.money_off_csred_outlined,
+                            Colors.red,
                           ),
                           const SizedBox(height: 16),
                           _buildSummaryCard(
-                            'Çykdajylar',
-                            '0.00 TMT', // Entäk ýok
-                            Icons.money_off_csred_outlined,
-                            Colors.red,
-                            subtitle: '(Işgär aýlyklary we başgalar)',
+                            'Arassa Peýda',
+                            '${_formatMoney((_stats['total_amount'] as num? ?? 0) - (_stats['total_expenses'] as num? ?? 0))} TMT',
+                            Icons.account_balance_wallet_outlined,
+                            Colors.orange,
+                            subtitle: '(Girdeji - Çykdajy)',
                           ),
                         ],
                       ),

@@ -235,3 +235,39 @@ class OrderType {
     return OrderType(id: map['id'], name: map['name']);
   }
 }
+
+class Expense {
+  final int? id;
+  final double amount;
+  final String date;
+  final String description;
+  final String createdAt;
+
+  Expense({
+    this.id,
+    required this.amount,
+    required this.date,
+    this.description = '',
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'amount': amount,
+      'date': date,
+      'description': description,
+      'created_at': createdAt,
+    };
+  }
+
+  factory Expense.fromMap(Map<String, dynamic> map) {
+    return Expense(
+      id: map['id'],
+      amount: (map['amount'] ?? 0.0).toDouble(),
+      date: map['date'],
+      description: map['description'] ?? '',
+      createdAt: map['created_at'],
+    );
+  }
+}

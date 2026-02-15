@@ -425,7 +425,7 @@ class _OrdersListTabState extends State<OrdersListTab> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: const Color(0xFF1D2733),
         title: const Text('Tassykla', style: TextStyle(color: Colors.white)),
         content: const Text(
           'Bu sargydy pozmak isleýärsiňizmi?',
