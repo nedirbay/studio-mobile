@@ -38,7 +38,7 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1410),
+        backgroundColor: const Color(0xFF1D2733),
         title: Text(
           equipment == null ? 'Täze Enjam' : 'Enjamy Üýtget',
           style: const TextStyle(color: Colors.white),
@@ -123,7 +123,7 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateEquipment(),
         backgroundColor: Colors.blue,
@@ -136,7 +136,7 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
                 width: double.infinity,
                 child: Theme(
                   data: Theme.of(context).copyWith(
-                    cardColor: const Color(0xFF1a1410),
+                    cardColor: const Color(0xFF1D2733),
                     dividerColor: Colors.white10,
                     dataTableTheme: DataTableThemeData(
                       headingTextStyle: const TextStyle(

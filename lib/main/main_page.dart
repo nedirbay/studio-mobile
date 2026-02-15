@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'tabs/orders_tab.dart';
 
 import '../services/auth_service.dart';
 import '../login_page.dart';
@@ -43,17 +42,15 @@ class _MainPageState extends State<MainPage> {
 
   void _setupNavigation(String? role) {
     if (role == 'Admin') {
-      // Admin üçin 5 sahypa: Home, Sargytlar, Hasabatlar, Dolandyryş, Profile
+      // Admin üçin 4 sahypa: Home, Hasabatlar, Dolandyryş, Profile
       _pages = [
         const HomeTab(),
-        const OrdersTab(),
         const ReportsTab(),
         const ManagementTab(),
         const ProfileTab(),
       ];
       _navItems = [
         NavigationItem(icon: Icons.home_rounded, label: 'Baş sahypa'),
-        NavigationItem(icon: Icons.shopping_cart_rounded, label: 'Sargytlar'),
         NavigationItem(icon: Icons.bar_chart_rounded, label: 'Hasabatlar'),
         NavigationItem(
           icon: Icons.admin_panel_settings_rounded,
@@ -85,7 +82,7 @@ class _MainPageState extends State<MainPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       appBar: AppBar(
         backgroundColor: Colors.black87,
         elevation: 0,
@@ -108,13 +105,13 @@ class _MainPageState extends State<MainPage> {
       ),
       body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
-        color: const Color(0xFF1E1E1E),
+        color: const Color(0xFF1D2733),
         child: SafeArea(
           child: Container(
             height: 70,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: const Color(0xFF1D2733),
               borderRadius: BorderRadius.circular(35),
               boxShadow: [
                 BoxShadow(
@@ -175,7 +172,7 @@ class _MainPageState extends State<MainPage> {
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
               ),
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
@@ -183,17 +180,15 @@ class _MainPageState extends State<MainPage> {
               color: isSelected ? Colors.white : Colors.white54,
               size: 24,
             ),
-            if (isSelected) ...[
-              const SizedBox(width: 8),
-              Text(
-                item.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
+            const SizedBox(height: 2),
+            Text(
+              item.label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.white54,
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -241,7 +236,7 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       body: CustomScrollView(
         slivers: [
           // Banner Section

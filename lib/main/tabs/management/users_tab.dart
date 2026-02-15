@@ -44,7 +44,7 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFF1a1410),
+            backgroundColor: const Color(0xFF1D2733),
             title: Text(
               user == null ? 'Täze Ulanyjy' : 'Ulanyjyny Üýtget',
               style: const TextStyle(color: Colors.white),
@@ -189,7 +189,7 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateUser(),
         backgroundColor: Colors.blue,
@@ -198,7 +198,7 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
       body: SingleChildScrollView(
         child: Theme(
           data: Theme.of(context).copyWith(
-            cardColor: const Color(0xFF1a1410),
+            cardColor: const Color(0xFF1D2733),
             dividerColor: Colors.white10,
             dataTableTheme: DataTableThemeData(
               headingTextStyle: const TextStyle(

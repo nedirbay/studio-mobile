@@ -12,9 +12,13 @@ Future<void> main() async {
   await initializeDateFormatting('tr', null);
 
   // Initialize notifications
-  final notificationService = NotificationService();
-  await notificationService.init();
-  await notificationService.scheduleOrderNotifications();
+  try {
+    final notificationService = NotificationService();
+    await notificationService.init();
+    await notificationService.scheduleOrderNotifications();
+  } catch (e) {
+    debugPrint('Bildirişleri sazlamaly wagty ýalňyşlyk ýüze çykdy: $e');
+  }
 
   // Set system UI overlay style for status bar
   SystemChrome.setSystemUIOverlayStyle(
@@ -37,11 +41,23 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFF1D2733),
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blue,
           brightness: Brightness.dark,
+          surface: const Color(0xFF1D2733),
+          background: const Color(0xFF1D2733),
         ),
         fontFamily: 'SF Pro Display',
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF1D2733),
+          elevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF1D2733),
+          elevation: 4,
+          shadowColor: Colors.black.withOpacity(0.5),
+        ),
       ),
       home: const AuthCheck(),
     );
@@ -65,7 +81,7 @@ class AuthCheck extends StatelessWidget {
         // Ýüklenýär
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            backgroundColor: Color(0xFF1a1410),
+            backgroundColor: Color(0xFF1D2733),
             body: Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),

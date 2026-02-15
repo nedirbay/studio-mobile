@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -130,6 +130,76 @@ class DatabaseHelper {
     });
 
     print('Admin rol we ulanyjy döredildi');
+
+    // Sargytlar (Orders) tablisalaryny döretmek
+    await db.execute('''
+      CREATE TABLE orders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_name TEXT NOT NULL,
+        customer_phone TEXT NOT NULL,
+        total_amount REAL DEFAULT 0,
+        paid_amount REAL DEFAULT 0,
+        remaining_amount REAL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_days (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        address TEXT NOT NULL,
+        daily_price REAL DEFAULT 0,
+        time TEXT,
+        FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_day_equipments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_day_id INTEGER NOT NULL,
+        equipment_id INTEGER NOT NULL,
+        count INTEGER NOT NULL,
+        FOREIGN KEY (order_day_id) REFERENCES order_days (id) ON DELETE CASCADE,
+        FOREIGN KEY (equipment_id) REFERENCES equipments (id)
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_day_services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_day_id INTEGER NOT NULL,
+        service_id INTEGER NOT NULL,
+        count INTEGER NOT NULL,
+        FOREIGN KEY (order_day_id) REFERENCES order_days (id) ON DELETE CASCADE,
+        FOREIGN KEY (service_id) REFERENCES services (id)
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_staff (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users (id)
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_staff_equipment (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_staff_id INTEGER NOT NULL,
+        equipment_id INTEGER NOT NULL,
+        count INTEGER NOT NULL,
+        FOREIGN KEY (order_staff_id) REFERENCES order_staff (id) ON DELETE CASCADE,
+        FOREIGN KEY (equipment_id) REFERENCES equipments (id)
+      )
+    ''');
+
+    print('Sargytlar tablisalary döredildi');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -258,13 +328,75 @@ class DatabaseHelper {
       );
     }
 
-    if (oldVersion < 5) {
-      try {
-        await db.execute('ALTER TABLE order_days ADD COLUMN time TEXT');
-        print('order_days tablisasyna "time" sütüni goşuldy (wersiýa 5)');
-      } catch (e) {
-        print('order_days migration error (time column): $e');
-      }
+    if (oldVersion < 6) {
+      // Sargytlar (Orders) tablisalaryny ätiýaçlyk üçin döretmek (eger ýok bolsa)
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS orders (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          customer_name TEXT NOT NULL,
+          customer_phone TEXT NOT NULL,
+          total_amount REAL DEFAULT 0,
+          paid_amount REAL DEFAULT 0,
+          remaining_amount REAL DEFAULT 0,
+          created_at TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS order_days (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_id INTEGER NOT NULL,
+          date TEXT NOT NULL,
+          address TEXT NOT NULL,
+          daily_price REAL DEFAULT 0,
+          time TEXT,
+          FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS order_day_equipments (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_day_id INTEGER NOT NULL,
+          equipment_id INTEGER NOT NULL,
+          count INTEGER NOT NULL,
+          FOREIGN KEY (order_day_id) REFERENCES order_days (id) ON DELETE CASCADE,
+          FOREIGN KEY (equipment_id) REFERENCES equipments (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS order_day_services (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_day_id INTEGER NOT NULL,
+          service_id INTEGER NOT NULL,
+          count INTEGER NOT NULL,
+          FOREIGN KEY (order_day_id) REFERENCES order_days (id) ON DELETE CASCADE,
+          FOREIGN KEY (service_id) REFERENCES services (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS order_staff (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_id INTEGER NOT NULL,
+          user_id INTEGER NOT NULL,
+          FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+          FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS order_staff_equipment (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          order_staff_id INTEGER NOT NULL,
+          equipment_id INTEGER NOT NULL,
+          count INTEGER NOT NULL,
+          FOREIGN KEY (order_staff_id) REFERENCES order_staff (id) ON DELETE CASCADE,
+          FOREIGN KEY (equipment_id) REFERENCES equipments (id)
+        )
+      ''');
+      print('Sargytlar tablisalary barlanyldy we döredildi (wersiýa 6)');
     }
   }
 

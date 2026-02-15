@@ -53,7 +53,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

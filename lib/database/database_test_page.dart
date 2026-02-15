@@ -85,7 +85,7 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       appBar: AppBar(
         backgroundColor: Colors.black87,
         title: const Text('Database Test'),

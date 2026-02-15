@@ -168,7 +168,7 @@ class _OrdersListTabState extends State<OrdersListTab> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -402,7 +402,7 @@ class _OrdersListTabState extends State<OrdersListTab> {
       context,
       MaterialPageRoute(
         builder: (context) => Scaffold(
-          backgroundColor: const Color(0xFF1a1410),
+          backgroundColor: const Color(0xFF1D2733),
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             title: const Text(

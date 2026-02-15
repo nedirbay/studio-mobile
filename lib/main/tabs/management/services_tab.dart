@@ -34,7 +34,7 @@ class _ServicesManagementTabState extends State<ServicesManagementTab> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1410),
+        backgroundColor: const Color(0xFF1D2733),
         title: Text(
           service == null ? 'Täze Hyzmat' : 'Hyzmaty Üýtget',
           style: const TextStyle(color: Colors.white),
@@ -100,7 +100,7 @@ class _ServicesManagementTabState extends State<ServicesManagementTab> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateService(),
         backgroundColor: Colors.blue,
@@ -111,7 +111,7 @@ class _ServicesManagementTabState extends State<ServicesManagementTab> {
           width: double.infinity,
           child: Theme(
             data: Theme.of(context).copyWith(
-              cardColor: const Color(0xFF1a1410),
+              cardColor: const Color(0xFF1D2733),
               dividerColor: Colors.white10,
               dataTableTheme: DataTableThemeData(
                 headingTextStyle: const TextStyle(

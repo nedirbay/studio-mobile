@@ -35,7 +35,7 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1410),
+        backgroundColor: const Color(0xFF1D2733),
         title: Text(
           orderType == null ? 'Täze Sargyt Görnüşi' : 'Görnüşi Üýtget',
           style: const TextStyle(color: Colors.white),
@@ -93,7 +93,7 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1410),
+      backgroundColor: const Color(0xFF1D2733),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrUpdateOrderType(),
         backgroundColor: Colors.blue,
@@ -106,7 +106,7 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
                 width: double.infinity,
                 child: Theme(
                   data: Theme.of(context).copyWith(
-                    cardColor: const Color(0xFF1a1410),
+                    cardColor: const Color(0xFF1D2733),
                     dividerColor: Colors.white10,
                     dataTableTheme: DataTableThemeData(
                       headingTextStyle: const TextStyle(
