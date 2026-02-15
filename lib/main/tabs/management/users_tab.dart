@@ -195,151 +195,96 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
         backgroundColor: Colors.blue,
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      body: SingleChildScrollView(
-        child: Theme(
-          data: Theme.of(context).copyWith(
-            cardColor: const Color(0xFF1D2733),
-            dividerColor: Colors.white10,
-            dataTableTheme: DataTableThemeData(
-              headingTextStyle: const TextStyle(
-                color: Colors.blue,
-                fontWeight: FontWeight.bold,
+      body: _users.isEmpty
+          ? const Center(
+              child: Text(
+                'Ulanyjy ýok',
+                style: TextStyle(color: Colors.white54),
               ),
-              dataTextStyle: const TextStyle(color: Colors.white70),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _users.length,
+              itemBuilder: (context, index) {
+                final user = User.fromMap(_users[index]);
+                return Dismissible(
+                  key: Key(user.id.toString()),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  confirmDismiss: (direction) async {
+                    await _deleteUser(user.id!);
+                    return false; // _deleteUser handles reload
+                  },
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: const Color(0xFF2A3441),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      onTap: () => _addOrUpdateUser(user: user),
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: user.isActive
+                              ? Colors.green.withOpacity(0.1)
+                              : Colors.red.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.person,
+                          color: user.isActive ? Colors.green : Colors.red,
+                        ),
+                      ),
+                      title: Text(
+                        user.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Wezipesi: ${user.roleName ?? '-'}',
+                            style: const TextStyle(color: Colors.white54),
+                          ),
+                          Text(
+                            'Aýlyk: ${user.salary} TMT',
+                            style: const TextStyle(color: Colors.white54),
+                          ),
+                        ],
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.copy, color: Colors.blue),
+                            onPressed: () => _copyToken(user.token),
+                            tooltip: 'Tokeni nusgala',
+                          ),
+                          Switch(
+                            value: user.isActive,
+                            onChanged: (value) =>
+                                _toggleUserStatus(user.id!, user.isActive),
+                            activeThumbColor: Colors.green,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-            cardTheme: const CardThemeData(
-              margin: EdgeInsets.zero,
-              elevation: 0,
-              color: Color(0xFF1D2733),
-            ),
-          ),
-          child: PaginatedDataTable(
-            rowsPerPage: 10,
-            source: _UserDataSource(
-              users: _users,
-              onToggleStatus: (user) =>
-                  _toggleUserStatus(user.id!, user.isActive),
-              onCopyToken: (user) => _copyToken(user.token),
-              onEdit: (user) => _addOrUpdateUser(user: user),
-              onDelete: (id) => _deleteUser(id),
-            ),
-            columns: const [
-              DataColumn(label: Text('Ady')),
-              DataColumn(label: Text('Wezipesi')),
-              DataColumn(label: Text('Aýlyk')),
-              DataColumn(label: Text('Ýagdaýy')),
-              DataColumn(label: Text('Amallar')),
-            ],
-          ),
-        ),
-      ),
     );
   }
-}
-
-class _UserDataSource extends DataTableSource {
-  final List<Map<String, dynamic>> users;
-  final Function(User) onToggleStatus;
-  final Function(User) onCopyToken;
-  final Function(User) onEdit;
-  final Function(int) onDelete;
-
-  _UserDataSource({
-    required this.users,
-    required this.onToggleStatus,
-    required this.onCopyToken,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  DataRow? getRow(int index) {
-    if (index >= users.length) return null;
-    final user = User.fromMap(users[index]);
-
-    return DataRow(
-      cells: [
-        DataCell(
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: user.isActive
-                    ? Colors.green.shade50
-                    : Colors.grey.shade100,
-                child: Icon(
-                  Icons.person,
-                  size: 16,
-                  color: user.isActive ? Colors.green : Colors.grey,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(user.name, style: const TextStyle(color: Colors.white)),
-            ],
-          ),
-        ),
-        DataCell(Text(user.roleName ?? '-')),
-        DataCell(Text('${user.salary} TMT')),
-        DataCell(
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: user.isActive ? Colors.green.shade50 : Colors.red.shade50,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: user.isActive
-                    ? Colors.green.shade200
-                    : Colors.red.shade200,
-              ),
-            ),
-            child: Text(
-              user.isActive ? 'Işjeň' : 'Passiw',
-              style: TextStyle(
-                color: user.isActive
-                    ? Colors.green.shade700
-                    : Colors.red.shade700,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ),
-        DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.copy, color: Colors.blue, size: 20),
-                onPressed: () => onCopyToken(user),
-                tooltip: 'Tokeni nusgala',
-              ),
-              Switch(
-                value: user.isActive,
-                onChanged: (value) => onToggleStatus(user),
-                activeThumbColor: Colors.green,
-              ),
-              IconButton(
-                icon: const Icon(Icons.edit, color: Colors.orange, size: 20),
-                onPressed: () => onEdit(user),
-                tooltip: 'Üýtget',
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                onPressed: () => onDelete(user.id!),
-                tooltip: 'Poz',
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  bool get isRowCountApproximate => false;
-
-  @override
-  int get rowCount => users.length;
-
-  @override
-  int get selectedRowCount => 0;
 }

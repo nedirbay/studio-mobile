@@ -328,7 +328,7 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
 
   Widget _buildDayCard(int index, OrderDayData day) {
     return Card(
-      color: Colors.white.withOpacity(0.05),
+      color: const Color(0xFF2A3441),
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(

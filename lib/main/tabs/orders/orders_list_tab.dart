@@ -57,7 +57,7 @@ class _OrdersListTabState extends State<OrdersListTab> {
     final isPaid = remaining <= 0;
 
     return Card(
-      color: Colors.white.withOpacity(0.05),
+      color: const Color(0xFF2A3441),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(

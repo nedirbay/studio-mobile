@@ -131,94 +131,71 @@ class _EquipmentsManagementTabState extends State<EquipmentsManagementTab> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              child: SizedBox(
-                width: double.infinity,
-                child: Theme(
-                  data: Theme.of(context).copyWith(
-                    cardColor: const Color(0xFF1D2733),
-                    dividerColor: Colors.white10,
-                    dataTableTheme: DataTableThemeData(
-                      headingTextStyle: const TextStyle(
-                        color: Colors.blue,
-                        fontWeight: FontWeight.bold,
+          : _equipments.isEmpty
+          ? const Center(
+              child: Text('Enjam ýok', style: TextStyle(color: Colors.white54)),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _equipments.length,
+              itemBuilder: (context, index) {
+                final equipment = Equipment.fromMap(_equipments[index]);
+                return Dismissible(
+                  key: Key(equipment.id.toString()),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  confirmDismiss: (direction) async {
+                    await _deleteEquipment(equipment.id!);
+                    return false; // _deleteEquipment reload handles update
+                  },
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: const Color(0xFF2A3441),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      onTap: () => _addOrUpdateEquipment(equipment: equipment),
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.teal.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.construction,
+                          color: Colors.teal,
+                        ),
                       ),
-                      dataTextStyle: const TextStyle(color: Colors.white70),
-                    ),
-                    cardTheme: const CardThemeData(
-                      margin: EdgeInsets.zero,
-                      elevation: 0,
-                      color: Color(0xFF1D2733),
+                      title: Text(
+                        equipment.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Sany: ${equipment.count}',
+                        style: const TextStyle(color: Colors.white54),
+                      ),
+                      trailing: const Icon(
+                        Icons.edit,
+                        color: Colors.white54,
+                        size: 20,
+                      ),
                     ),
                   ),
-                  child: PaginatedDataTable(
-                    rowsPerPage: 10,
-                    source: _EquipmentDataSource(
-                      equipments: _equipments,
-                      onEdit: (equipment) =>
-                          _addOrUpdateEquipment(equipment: equipment),
-                      onDelete: (id) => _deleteEquipment(id),
-                    ),
-                    columns: const [
-                      DataColumn(label: Text('ID')),
-                      DataColumn(label: Text('Ady')),
-                      DataColumn(label: Text('Sany')),
-                      DataColumn(label: Text('Amallar')),
-                    ],
-                  ),
-                ),
-              ),
+                );
+              },
             ),
     );
   }
-}
-
-class _EquipmentDataSource extends DataTableSource {
-  final List<Map<String, dynamic>> equipments;
-  final Function(Equipment) onEdit;
-  final Function(int) onDelete;
-
-  _EquipmentDataSource({
-    required this.equipments,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  DataRow? getRow(int index) {
-    if (index >= equipments.length) return null;
-    final equipment = Equipment.fromMap(equipments[index]);
-
-    return DataRow(
-      cells: [
-        DataCell(Text(equipment.id.toString())),
-        DataCell(Text(equipment.name)),
-        DataCell(Text(equipment.count.toString())),
-        DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
-                onPressed: () => onEdit(equipment),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                onPressed: () => onDelete(equipment.id!),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  bool get isRowCountApproximate => false;
-
-  @override
-  int get rowCount => equipments.length;
-
-  @override
-  int get selectedRowCount => 0;
 }

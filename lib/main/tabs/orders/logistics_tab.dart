@@ -221,7 +221,7 @@ class _LogisticsTabState extends State<LogisticsTab> {
 
   Widget _buildStaffCard(int index, StaffLogisticsData staff) {
     return Card(
-      color: Colors.white.withOpacity(0.05),
+      color: const Color(0xFF2A3441),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(

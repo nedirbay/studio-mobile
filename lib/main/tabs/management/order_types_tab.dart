@@ -101,92 +101,71 @@ class _OrderTypesManagementTabState extends State<OrderTypesManagementTab> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              child: SizedBox(
-                width: double.infinity,
-                child: Theme(
-                  data: Theme.of(context).copyWith(
-                    cardColor: const Color(0xFF1D2733),
-                    dividerColor: Colors.white10,
-                    dataTableTheme: DataTableThemeData(
-                      headingTextStyle: const TextStyle(
-                        color: Colors.blue,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      dataTextStyle: const TextStyle(color: Colors.white70),
-                    ),
-                    cardTheme: const CardThemeData(
-                      margin: EdgeInsets.zero,
-                      elevation: 0,
-                      color: Color(0xFF1D2733),
-                    ),
-                  ),
-                  child: PaginatedDataTable(
-                    rowsPerPage: 10,
-                    source: _OrderTypeDataSource(
-                      orderTypes: _orderTypes,
-                      onEdit: (orderType) =>
-                          _addOrUpdateOrderType(orderType: orderType),
-                      onDelete: (id) => _deleteOrderType(id),
-                    ),
-                    columns: const [
-                      DataColumn(label: Text('ID')),
-                      DataColumn(label: Text('Ady')),
-                      DataColumn(label: Text('Amallar')),
-                    ],
-                  ),
-                ),
+          : _orderTypes.isEmpty
+          ? const Center(
+              child: Text(
+                'Sargyt görnüşi ýok',
+                style: TextStyle(color: Colors.white54),
               ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _orderTypes.length,
+              itemBuilder: (context, index) {
+                final type = OrderType.fromMap(_orderTypes[index]);
+                return Dismissible(
+                  key: Key(type.id.toString()),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  confirmDismiss: (direction) async {
+                    await _deleteOrderType(type.id!);
+                    return false; // _deleteOrderType reload handles update
+                  },
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: const Color(0xFF2A3441),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      onTap: () => _addOrUpdateOrderType(orderType: type),
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.category, color: Colors.orange),
+                      ),
+                      title: Text(
+                        type.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'ID: ${type.id}',
+                        style: const TextStyle(color: Colors.white38),
+                      ),
+                      trailing: const Icon(
+                        Icons.edit,
+                        color: Colors.white54,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
     );
   }
-}
-
-class _OrderTypeDataSource extends DataTableSource {
-  final List<Map<String, dynamic>> orderTypes;
-  final Function(OrderType) onEdit;
-  final Function(int) onDelete;
-
-  _OrderTypeDataSource({
-    required this.orderTypes,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  DataRow? getRow(int index) {
-    if (index >= orderTypes.length) return null;
-    final type = OrderType.fromMap(orderTypes[index]);
-
-    return DataRow(
-      cells: [
-        DataCell(Text(type.id.toString())),
-        DataCell(Text(type.name)),
-        DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
-                onPressed: () => onEdit(type),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                onPressed: () => onDelete(type.id!),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  bool get isRowCountApproximate => false;
-
-  @override
-  int get rowCount => orderTypes.length;
-
-  @override
-  int get selectedRowCount => 0;
 }

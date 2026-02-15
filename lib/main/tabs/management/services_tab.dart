@@ -106,91 +106,67 @@ class _ServicesManagementTabState extends State<ServicesManagementTab> {
         backgroundColor: Colors.blue,
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      body: SingleChildScrollView(
-        child: SizedBox(
-          width: double.infinity,
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              cardColor: const Color(0xFF1D2733),
-              dividerColor: Colors.white10,
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  color: Colors.blue,
-                  fontWeight: FontWeight.bold,
-                ),
-                dataTextStyle: const TextStyle(color: Colors.white70),
+      body: _services.isEmpty
+          ? const Center(
+              child: Text(
+                'Hyzmat ýok',
+                style: TextStyle(color: Colors.white54),
               ),
-              cardTheme: const CardThemeData(
-                margin: EdgeInsets.zero,
-                elevation: 0,
-                color: Color(0xFF1D2733),
-              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _services.length,
+              itemBuilder: (context, index) {
+                final service = Service.fromMap(_services[index]);
+                return Dismissible(
+                  key: Key(service.id.toString()),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  confirmDismiss: (direction) async {
+                    await _deleteService(service.id!);
+                    return false; // _deleteService handles reload
+                  },
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: const Color(0xFF2A3441),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      onTap: () => _addOrUpdateService(service: service),
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.camera_alt, color: Colors.blue),
+                      ),
+                      title: Text(
+                        service.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.edit,
+                        color: Colors.white54,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-            child: PaginatedDataTable(
-              rowsPerPage: 10,
-              source: _ServiceDataSource(
-                services: _services,
-                onEdit: (service) => _addOrUpdateService(service: service),
-                onDelete: (id) => _deleteService(id),
-              ),
-              columns: const [
-                DataColumn(label: Text('Ady')),
-                DataColumn(label: Text('Amallar')),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
-}
-
-class _ServiceDataSource extends DataTableSource {
-  final List<Map<String, dynamic>> services;
-  final Function(Service) onEdit;
-  final Function(int) onDelete;
-
-  _ServiceDataSource({
-    required this.services,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  DataRow? getRow(int index) {
-    if (index >= services.length) return null;
-    final service = Service.fromMap(services[index]);
-
-    return DataRow(
-      cells: [
-        DataCell(Text(service.name)),
-        DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.edit, color: Colors.orange, size: 20),
-                onPressed: () => onEdit(service),
-                tooltip: 'Üýtget',
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                onPressed: () => onDelete(service.id!),
-                tooltip: 'Poz',
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  bool get isRowCountApproximate => false;
-
-  @override
-  int get rowCount => services.length;
-
-  @override
-  int get selectedRowCount => 0;
 }
