@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 9,
+      version: 10,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -458,6 +458,19 @@ class DatabaseHelper {
         print('Orders tablitsasyna order_type_id sütüni goşuldy (wersiýa 9)');
       } catch (e) {
         print('Orders sütüni goşulanda ýalňyşlyk (ähtimal eýýäm bar): $e');
+      }
+    }
+
+    if (oldVersion < 10) {
+      // Users tablitsasyna telefon we avatar goşmak
+      try {
+        await db.execute('ALTER TABLE users ADD COLUMN phone TEXT');
+        await db.execute('ALTER TABLE users ADD COLUMN avatar_path TEXT');
+        print(
+          'Users tablitsasyna phone we avatar_path sütünleri goşuldy (wersiýa 10)',
+        );
+      } catch (e) {
+        print('Users sütüni goşulanda ýalňyşlyk: $e');
       }
     }
   }

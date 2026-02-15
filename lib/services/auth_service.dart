@@ -13,6 +13,9 @@ class AuthService {
   static const String _keyUserRole = 'user_role';
   static const String _keyUserRoleName = 'user_role_name';
 
+  static const String _keyUserPhone = 'user_phone';
+  static const String _keyUserAvatar = 'user_avatar';
+
   final DatabaseHelper _dbHelper = DatabaseHelper();
 
   // Token bilen giriş
@@ -42,6 +45,12 @@ class AuthService {
     await prefs.setString(_keyUserToken, user['token']);
     await prefs.setInt(_keyUserRole, user['role']);
     await prefs.setString(_keyUserRoleName, user['role_name'] ?? '');
+    if (user['phone'] != null) {
+      await prefs.setString(_keyUserPhone, user['phone']);
+    }
+    if (user['avatar_path'] != null) {
+      await prefs.setString(_keyUserAvatar, user['avatar_path']);
+    }
   }
 
   // Ulanyjy giriş edenmi?
@@ -63,6 +72,8 @@ class AuthService {
       'token': prefs.getString(_keyUserToken),
       'role': prefs.getInt(_keyUserRole),
       'role_name': prefs.getString(_keyUserRoleName),
+      'phone': prefs.getString(_keyUserPhone),
+      'avatar_path': prefs.getString(_keyUserAvatar),
     };
   }
 
@@ -76,6 +87,72 @@ class AuthService {
   Future<String?> getUserRoleName() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_keyUserRoleName);
+  }
+
+  // Profil maglumatlaryny täzelemek
+  Future<bool> updateUserProfile(
+    int id,
+    String name,
+    String? phone,
+    String? avatarPath,
+  ) async {
+    try {
+      final user = await _dbHelper.getUser(id);
+      if (user == null) return false;
+
+      final updatedUser = Map<String, dynamic>.from(user);
+      updatedUser['name'] = name;
+      updatedUser['phone'] = phone;
+      updatedUser['avatar_path'] = avatarPath;
+
+      // Database täzelemek
+      await _dbHelper.updateUser(id, updatedUser);
+
+      // SharedPreferences täzelemek
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keyUserName, name);
+      if (phone != null) {
+        await prefs.setString(_keyUserPhone, phone);
+      } else {
+        await prefs.remove(_keyUserPhone);
+      }
+      if (avatarPath != null) {
+        await prefs.setString(_keyUserAvatar, avatarPath);
+      } else {
+        await prefs.remove(_keyUserAvatar);
+      }
+
+      return true;
+    } catch (e) {
+      print('Profil täzelenende ýalňyşlyk: $e');
+      return false;
+    }
+  }
+
+  // Token çalyşmak (Parol çalyşmak)
+  Future<bool> changeToken(int id, String oldToken, String newToken) async {
+    try {
+      final user = await _dbHelper.getUser(id);
+      if (user == null) return false;
+
+      // Köne tokeni barlamak
+      if (user['token'] != oldToken) return false;
+
+      final updatedUser = Map<String, dynamic>.from(user);
+      updatedUser['token'] = newToken;
+
+      // Database täzelemek
+      await _dbHelper.updateUser(id, updatedUser);
+
+      // SharedPreferences täzelemek
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keyUserToken, newToken);
+
+      return true;
+    } catch (e) {
+      print('Token çalşylanda ýalňyşlyk: $e');
+      return false;
+    }
   }
 
   // Çykyş
