@@ -5,6 +5,9 @@ import '../login_page.dart';
 import 'tabs/management_tab.dart'; // Import ManagementTab
 import 'tabs/reports_tab.dart'; // Import ReportsTab
 import 'tabs/profile_tab.dart'; // Import ProfileTab
+import 'tabs/worker/worker_home_tab.dart';
+import 'tabs/worker/worker_orders_tab.dart';
+import 'tabs/worker/worker_management_tab.dart';
 import 'package:intl/intl.dart';
 import '../../database/database_helper.dart';
 
@@ -59,11 +62,18 @@ class _MainPageState extends State<MainPage> {
         NavigationItem(icon: Icons.person_rounded, label: 'Profil'),
       ];
     } else {
-      // User üçin 2 sahypa: Home, Hasabatlar
-      _pages = [const HomeTab(), const ReportsTab()];
+      // Worker üçin 4 sahypa: Home, Orders, Management, Profile
+      _pages = [
+        const WorkerHomeTab(),
+        const WorkerOrdersTab(),
+        const WorkerManagementTab(),
+        const ProfileTab(),
+      ];
       _navItems = [
         NavigationItem(icon: Icons.home_rounded, label: 'Baş sahypa'),
-        NavigationItem(icon: Icons.bar_chart_rounded, label: 'Hasabatlar'),
+        NavigationItem(icon: Icons.list_alt_rounded, label: 'Sargytlar'),
+        NavigationItem(icon: Icons.build_rounded, label: 'Dolandyryş'),
+        NavigationItem(icon: Icons.person_rounded, label: 'Profil'),
       ];
     }
   }

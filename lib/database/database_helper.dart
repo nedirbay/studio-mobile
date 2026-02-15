@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 10,
+      version: 11,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -473,6 +473,13 @@ class DatabaseHelper {
         print('Users sütüni goşulanda ýalňyşlyk: $e');
       }
     }
+
+    if (oldVersion < 11) {
+      await _upgradeToVersion11(db);
+      print(
+        'Database upgraded to version 11 (Staff Attendance & Equipment Status)',
+      );
+    }
   }
 
   // CRUD operasiýalary - Müşderiler
@@ -797,6 +804,133 @@ class DatabaseHelper {
       LEFT JOIN order_types ot ON o.order_type_id = ot.id
       ORDER BY o.created_at DESC
     ''');
+  }
+
+  // Version 11 Migration and New Methods
+
+  Future<void> _upgradeToVersion11(Database db) async {
+    // Staff Attendance table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS staff_attendance (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        arrived_at TEXT,
+        FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users (id)
+      )
+    ''');
+
+    // Add columns to order_staff_equipment for tracking status
+    try {
+      await db.execute(
+        'ALTER TABLE order_staff_equipment ADD COLUMN received_at TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE order_staff_equipment ADD COLUMN returned_at TEXT',
+      );
+    } catch (e) {
+      print('Version 11 migration error (columns might exist): $e');
+    }
+  }
+
+  // CRUD for Staff Attendance
+  Future<int> insertAttendance(Map<String, dynamic> attendance) async {
+    Database db = await database;
+    return await db.insert('staff_attendance', attendance);
+  }
+
+  Future<Map<String, dynamic>?> getAttendance(
+    int orderId,
+    int userId,
+    String date,
+  ) async {
+    Database db = await database;
+    List<Map<String, dynamic>> results = await db.query(
+      'staff_attendance',
+      where: 'order_id = ? AND user_id = ? AND date = ?',
+      whereArgs: [orderId, userId, date],
+    );
+    return results.isNotEmpty ? results.first : null;
+  }
+
+  // Methods for Worker Dashboard
+
+  // Get orders assigned to a specific staff member
+  Future<List<Map<String, dynamic>>> getOrdersForStaff(int userId) async {
+    Database db = await database;
+    return await db.rawQuery(
+      '''
+      SELECT o.*, ot.name as order_type_name, od.date as order_date, od.address, od.time
+      FROM orders o
+      JOIN order_staff os ON o.id = os.order_id
+      LEFT JOIN order_days od ON o.id = od.order_id
+      LEFT JOIN order_types ot ON o.order_type_id = ot.id
+      WHERE os.user_id = ?
+      ORDER BY od.date DESC, od.time ASC
+    ''',
+      [userId],
+    );
+  }
+
+  // Get today's orders for a specific staff member
+  Future<List<Map<String, dynamic>>> getTodayOrdersForStaff(
+    int userId,
+    String date,
+  ) async {
+    Database db = await database;
+    return await db.rawQuery(
+      '''
+      SELECT o.*, ot.name as order_type_name, od.date as order_date, od.address, od.time, od.id as order_day_id
+      FROM orders o
+      JOIN order_staff os ON o.id = os.order_id
+      JOIN order_days od ON o.id = od.order_id
+      LEFT JOIN order_types ot ON o.order_type_id = ot.id
+      WHERE os.user_id = ? AND od.date = ?
+      ORDER BY od.time ASC
+    ''',
+      [userId, date],
+    );
+  }
+
+  // Get equipment assigned to a specific staff member
+  Future<List<Map<String, dynamic>>> getEquipmentForStaff(int userId) async {
+    Database db = await database;
+    return await db.rawQuery(
+      '''
+      SELECT ose.*, e.name as equipment_name, o.customer_name, od.date as order_date, od.address
+      FROM order_staff_equipment ose
+      JOIN order_staff os ON ose.order_staff_id = os.id
+      JOIN equipments e ON ose.equipment_id = e.id
+      JOIN orders o ON os.order_id = o.id
+      LEFT JOIN order_days od ON o.id = od.order_id 
+      WHERE os.user_id = ?
+      ORDER BY od.date DESC
+    ''',
+      [userId],
+    );
+  }
+
+  // Update equipment status (receive/return)
+  Future<int> updateStaffEquipmentStatus(
+    int id, {
+    String? receivedAt,
+    String? returnedAt,
+  }) async {
+    Database db = await database;
+    Map<String, dynamic> updates = {};
+    if (receivedAt != null) updates['received_at'] = receivedAt;
+    if (returnedAt != null) updates['returned_at'] = returnedAt;
+
+    if (updates.isEmpty) return 0;
+
+    return await db.update(
+      'order_staff_equipment',
+      updates,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<Map<String, dynamic>?> getOrderWithDetails(int orderId) async {
