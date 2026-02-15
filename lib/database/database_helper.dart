@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 8,
+      version: 9,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -449,6 +449,17 @@ class DatabaseHelper {
 
       print('Çykdajylar tablitsasy täzelendi (Ady aýyryldy, wersiýa 8)');
     }
+    if (oldVersion < 9) {
+      // Sargytlar (Orders) tablitsasyna sargyt görnüşini (order_type_id) goşmak
+      try {
+        await db.execute(
+          'ALTER TABLE orders ADD COLUMN order_type_id INTEGER REFERENCES order_types(id)',
+        );
+        print('Orders tablitsasyna order_type_id sütüni goşuldy (wersiýa 9)');
+      } catch (e) {
+        print('Orders sütüni goşulanda ýalňyşlyk (ähtimal eýýäm bar): $e');
+      }
+    }
   }
 
   // CRUD operasiýalary - Müşderiler
@@ -767,17 +778,26 @@ class DatabaseHelper {
 
   Future<List<Map<String, dynamic>>> getAllOrders() async {
     Database db = await database;
-    return await db.query('orders', orderBy: 'created_at DESC');
+    return await db.rawQuery('''
+      SELECT o.*, ot.name as order_type_name
+      FROM orders o
+      LEFT JOIN order_types ot ON o.order_type_id = ot.id
+      ORDER BY o.created_at DESC
+    ''');
   }
 
   Future<Map<String, dynamic>?> getOrderWithDetails(int orderId) async {
     Database db = await database;
 
     // Order info
-    List<Map<String, dynamic>> orders = await db.query(
-      'orders',
-      where: 'id = ?',
-      whereArgs: [orderId],
+    List<Map<String, dynamic>> orders = await db.rawQuery(
+      '''
+      SELECT o.*, ot.name as order_type_name
+      FROM orders o
+      LEFT JOIN order_types ot ON o.order_type_id = ot.id
+      WHERE o.id = ?
+    ''',
+      [orderId],
     );
     if (orders.isEmpty) return null;
 

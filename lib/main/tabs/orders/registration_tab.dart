@@ -20,12 +20,16 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
 
   final DatabaseHelper _dbHelper = DatabaseHelper();
   final List<OrderDayData> _days = [];
+  List<Map<String, dynamic>> _orderTypes = [];
+  int? _selectedOrderTypeId;
+
   double _totalAmount = 0;
   double _remainingAmount = 0;
 
   @override
   void initState() {
     super.initState();
+    _loadOrderTypes();
     if (widget.orderToEdit != null) {
       _loadEditingData();
     } else {
@@ -44,11 +48,23 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
     super.dispose();
   }
 
+  Future<void> _loadOrderTypes() async {
+    final types = await _dbHelper.getAllOrderTypes();
+    setState(() {
+      _orderTypes = types;
+      if (_orderTypes.isNotEmpty && _selectedOrderTypeId == null) {
+        // Optional: Select default if needed, or leave null for user to select
+      }
+    });
+  }
+
   void _loadEditingData() {
     final order = widget.orderToEdit!;
     _nameController.text = order['customer_name'];
     _phoneController.text = order['customer_phone'];
     _paidController.text = order['paid_amount'].toString();
+    _selectedOrderTypeId = order['order_type_id'];
+
     // derived fields like total/remaining will be calculated.
 
     if (order['days'] != null) {
@@ -137,29 +153,28 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
 
     // Save Order
     int orderId;
+    final orderData = {
+      'customer_name': _nameController.text,
+      'customer_phone': _phoneController.text,
+      'order_type_id': _selectedOrderTypeId,
+      'total_amount': _totalAmount,
+      'paid_amount': double.tryParse(_paidController.text) ?? 0,
+      'remaining_amount': _remainingAmount,
+    };
+
     if (widget.orderToEdit != null) {
       // Update existing
       orderId = widget.orderToEdit!['id'];
-      await _dbHelper.updateOrder(orderId, {
-        'customer_name': _nameController.text,
-        'customer_phone': _phoneController.text,
-        'total_amount': _totalAmount,
-        'paid_amount': double.tryParse(_paidController.text) ?? 0,
-        'remaining_amount': _remainingAmount,
-      });
+      await _dbHelper.updateOrder(orderId, orderData);
 
       // Delete existing days to rewrite them
       await _dbHelper.deleteOrderDays(orderId);
     } else {
       // Create new
-      orderId = await _dbHelper.insertOrder({
-        'customer_name': _nameController.text,
-        'customer_phone': _phoneController.text,
-        'total_amount': _totalAmount,
-        'paid_amount': double.tryParse(_paidController.text) ?? 0,
-        'remaining_amount': _remainingAmount,
-        'created_at': DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now()),
-      });
+      orderData['created_at'] = DateFormat(
+        'yyyy-MM-dd HH:mm',
+      ).format(DateTime.now());
+      orderId = await _dbHelper.insertOrder(orderData);
     }
 
     // Save Days and their details
@@ -213,6 +228,7 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
           _days.clear();
           _addDay();
           _calculateFinancials();
+          _selectedOrderTypeId = null;
         });
       }
     }
@@ -233,6 +249,34 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
             Icons.phone,
             keyboardType: TextInputType.phone,
           ),
+
+          if (_orderTypes.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            DropdownButtonFormField<int>(
+              initialValue: _selectedOrderTypeId,
+              dropdownColor: const Color(0xFF2A3441),
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                labelText: 'Sargyt Görnüşi',
+                labelStyle: const TextStyle(color: Colors.white54),
+                prefixIcon: const Icon(Icons.category, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.white.withOpacity(0.05),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              items: _orderTypes.map((type) {
+                return DropdownMenuItem<int>(
+                  value: type['id'],
+                  child: Text(type['name']),
+                );
+              }).toList(),
+              onChanged: (value) =>
+                  setState(() => _selectedOrderTypeId = value),
+            ),
+          ],
 
           const SizedBox(height: 24),
           Row(
@@ -355,8 +399,11 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
               ],
             ),
             const SizedBox(height: 8),
-            InkWell(
-              onTap: () async {
+            _buildDateTimePicker(
+              'Sargyt wagty we senesi:',
+              day.date,
+              day.time,
+              () async {
                 final date = await showDatePicker(
                   context: context,
                   initialDate: day.date,
@@ -365,33 +412,15 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
                 );
                 if (date != null) setState(() => day.date = date);
               },
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildInfoRow(
-                      Icons.calendar_today,
-                      'Sene:',
-                      DateFormat('dd.MM.yyyy').format(day.date),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    onTap: () async {
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime: day.time,
-                      );
-                      if (time != null) setState(() => day.time = time);
-                    },
-                    child: _buildInfoRow(
-                      Icons.access_time,
-                      'Wagt:',
-                      day.time.format(context),
-                    ),
-                  ),
-                ],
-              ),
+              () async {
+                final time = await showTimePicker(
+                  context: context,
+                  initialTime: day.time,
+                );
+                if (time != null) setState(() => day.time = time);
+              },
             ),
+
             const SizedBox(height: 12),
             _buildTextField(
               day.addressController,
@@ -619,24 +648,6 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.white54, size: 18),
-        const SizedBox(width: 8),
-        Text(label, style: const TextStyle(color: Colors.white54)),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildFinancialBox() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -664,6 +675,95 @@ class _OrderRegistrationTabState extends State<OrderRegistrationTab> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDateTimePicker(
+    String label,
+    DateTime date,
+    TimeOfDay time,
+    VoidCallback onDateTap,
+    VoidCallback onTimeTap,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: onDateTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today,
+                        color: Colors.blue,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        DateFormat('dd.MM.yyyy').format(date),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: InkWell(
+                onTap: onTimeTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.access_time,
+                        color: Colors.orange,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        time.format(context),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

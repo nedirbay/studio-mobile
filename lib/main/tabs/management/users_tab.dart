@@ -209,7 +209,12 @@ class _UsersManagementTabState extends State<UsersManagementTab> {
                 final user = User.fromMap(_users[index]);
                 return Dismissible(
                   key: Key(user.id.toString()),
-                  direction: DismissDirection.endToStart,
+                  direction:
+                      (user.name.toLowerCase() == 'administrator' ||
+                          (user.roleName?.toLowerCase() ?? '') ==
+                              'administrator')
+                      ? DismissDirection.none
+                      : DismissDirection.endToStart,
                   background: Container(
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 20),
