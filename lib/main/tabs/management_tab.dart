@@ -77,7 +77,7 @@ class ManagementTab extends StatelessWidget {
           ),
           _buildMenuItem(
             context,
-            'Enjamlar (Amma)',
+            'Enjamlar',
             Icons.camera,
             const EquipmentsManagementTab(),
           ),

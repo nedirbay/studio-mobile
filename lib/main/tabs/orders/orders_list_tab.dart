@@ -23,11 +23,20 @@ class _OrdersListTabState extends State<OrdersListTab> {
   }
 
   Future<void> _loadOrders() async {
-    final orders = await _dbHelper.getAllOrders();
-    setState(() {
-      _orders = orders;
-      _isLoading = false;
-    });
+    try {
+      final orders = await _dbHelper.getAllOrders();
+      if (mounted) {
+        setState(() {
+          _orders = orders;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading orders: $e');
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override

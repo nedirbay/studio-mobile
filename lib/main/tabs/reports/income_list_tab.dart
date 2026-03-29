@@ -29,16 +29,25 @@ class _IncomeListTabState extends State<IncomeListTab> {
 
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
-    final orders = await _databaseHelper.getAllOrders();
-    double total = 0.0;
-    for (var order in orders) {
-      total += (order['total_amount'] as num).toDouble();
+    try {
+      final orders = await _databaseHelper.getAllOrders();
+      double total = 0.0;
+      for (var order in orders) {
+        total += (order['total_amount'] as num).toDouble();
+      }
+      if (mounted) {
+        setState(() {
+          _orders = orders;
+          _totalIncome = total;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading income data: $e');
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
-    setState(() {
-      _orders = orders;
-      _totalIncome = total;
-      _isLoading = false;
-    });
   }
 
   @override
