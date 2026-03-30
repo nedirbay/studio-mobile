@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'main/main_page.dart';
+import '../services/sync_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -37,6 +38,10 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     if (user != null) {
+      // Backend sync (customers, orders, etc.) before entering app
+      try {
+        await SyncService().syncAll();
+      } catch (_) {}
       // Giriş üstünlikli
       if (mounted) {
         Navigator.of(context).pushReplacement(

@@ -1086,6 +1086,27 @@ class DatabaseHelper {
     return await db.delete('orders', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> clearTable(String table) async {
+    final db = await database;
+    await db.delete(table);
+  }
+
+  Future<void> deleteNotIn(String table, List<int> ids) async {
+    if (ids.isEmpty) return;
+    final db = await database;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    await db.delete(table, where: 'id NOT IN ($placeholders)', whereArgs: ids);
+  }
+
+  Future<int> insertOrReplace(String table, Map<String, dynamic> data) async {
+    final db = await database;
+    return await db.insert(
+      table,
+      data,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
   // Binýady ýapmak
   Future<void> close() async {
     Database db = await database;
